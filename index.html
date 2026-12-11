@@ -1,0 +1,2409 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scutul Digital — Misiunea de Siguranță pe Internet</title>
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & RESET (Zero External Dependencies)
+       ========================================================= */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+      --indigo-500: #6366f1;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+      --rose-700: #be123c;
+
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
+      --shadow-lg: 0 18px 40px -12px rgba(15, 23, 42, 0.16);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top right, #e0e7ff 0%, #f1f5f9 45%, #ecfdf5 100%);
+      color: var(--text-main);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* =========================================================
+       LAYOUT & TOP NAVIGATION HEADER
+       ========================================================= */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--indigo-600), var(--emerald-500));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--indigo-700);
+      background: var(--indigo-50);
+      border: 1px solid var(--indigo-100);
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab:hover {
+      color: var(--indigo-700);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .nav-tab.active {
+      background: var(--indigo-600);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.3);
+    }
+
+    .nav-tab .tab-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+
+    .nav-tab.active .tab-num {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      min-width: 52px;
+      text-align: center;
+    }
+
+    .timer-display.warning {
+      color: var(--rose-600);
+      animation: pulseText 1s infinite;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--indigo-50);
+      border-color: var(--indigo-500);
+      color: var(--indigo-700);
+    }
+
+    .icon-btn.muted {
+      background: var(--rose-50);
+      border-color: var(--rose-100);
+      color: var(--rose-600);
+    }
+
+    /* =========================================================
+       MAIN VIEW CONTAINER & ANIMATIONS
+       ========================================================= */
+    .main-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 20px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view {
+      display: none;
+      animation: fadeSlideIn 0.35s ease;
+      flex: 1;
+    }
+
+    .view.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); transform: scale(1); }
+      50% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); transform: scale(1.015); }
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo-600), var(--indigo-700));
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: var(--radius-full);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 20px -6px rgba(79, 70, 229, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 24px -6px rgba(79, 70, 229, 0.55);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, var(--emerald-500), var(--emerald-600));
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: var(--radius-full);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 8px 18px -5px rgba(16, 185, 129, 0.45);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-emerald:hover {
+      transform: translateY(-2px);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: var(--radius-full);
+      font-size: 0.95rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      z-index: 100;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       VIEW 0: START SCREEN
+       ========================================================= */
+    .start-card {
+      margin: auto;
+      width: 100%;
+      max-width: 960px;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 36px 40px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 16px;
+      border-radius: var(--radius-full);
+      margin-bottom: 16px;
+    }
+
+    .start-title {
+      font-size: clamp(2rem, 3.8vw, 2.85rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .start-title span {
+      background: linear-gradient(135deg, var(--indigo-600), var(--emerald-500));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .start-desc {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      max-width: 720px;
+      margin: 0 auto 28px;
+    }
+
+    .stations-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+      text-align: left;
+    }
+
+    .station-pill {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .station-pill:hover {
+      transform: translateY(-3px);
+      border-color: var(--indigo-500);
+    }
+
+    .station-pill-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    .pill-1 .station-pill-num { background: var(--rose-100); color: var(--rose-700); }
+    .pill-2 .station-pill-num { background: var(--amber-100); color: var(--amber-700); }
+    .pill-3 .station-pill-num { background: var(--emerald-100); color: var(--emerald-700); }
+
+    .station-pill h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .station-pill p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       VIEW 1: DETECTORUL DE CAPCANE (MOCK BROWSER)
+       ========================================================= */
+    .split-v1 {
+      display: grid;
+      grid-template-columns: 68% 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .mock-browser {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 2px solid #cbd5e1;
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .browser-chrome {
+      background: #e2e8f0;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ef4444; }
+    .dot.yellow { background: #f59e0b; }
+    .dot.green { background: #10b981; }
+
+    .browser-nav-icons {
+      display: flex;
+      gap: 6px;
+      color: #64748b;
+      font-weight: 800;
+      font-size: 1rem;
+      user-select: none;
+    }
+
+    .address-bar {
+      flex: 1;
+      background: #ffffff;
+      border: 2px solid #fda4af;
+      border-radius: var(--radius-full);
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: #be123c;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .address-bar:hover:not(.neutralized) {
+      background: var(--rose-50);
+      transform: scale(1.01);
+    }
+
+    .browser-page {
+      padding: 18px;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef2f2 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .safe-banner {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .safe-banner:hover {
+      opacity: 0.95;
+    }
+
+    .safe-banner h2 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .trap-popup {
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      border: 3px dashed #e11d48;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      text-align: center;
+      cursor: pointer;
+      animation: pulseGlow 2.2s infinite;
+      position: relative;
+    }
+
+    .trap-popup h3 {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #be123c;
+      margin-bottom: 4px;
+    }
+
+    .trap-popup p {
+      font-weight: 700;
+      color: #7c2d12;
+      font-size: 0.98rem;
+    }
+
+    .browser-grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .trap-form {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .trap-form:hover:not(.neutralized) {
+      border-color: var(--rose-500);
+      background: #fff8f8;
+    }
+
+    .trap-form h4 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .fake-input {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .trap-download {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: 3px solid #047857;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: #ffffff;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+
+    .trap-download:hover:not(.neutralized) {
+      transform: scale(1.02);
+    }
+
+    .fake-urgency {
+      background: #be123c;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      font-family: var(--font-mono);
+    }
+
+    .download-label {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    /* Neutralized Trap State */
+    .neutralized {
+      animation: none !important;
+      cursor: default !important;
+      border: 2px solid var(--emerald-500) !important;
+      background: var(--emerald-50) !important;
+      color: var(--emerald-700) !important;
+      opacity: 0.92;
+    }
+
+    .neutralized-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--emerald-600);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .neutralized-overlay-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--emerald-600);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Detective Side Panel */
+    .detective-panel {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .panel-header h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .counter-pill {
+      background: var(--indigo-100);
+      color: var(--indigo-700);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+    }
+
+    .counter-pill.done {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+    }
+
+    .trap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .trap-clue-empty {
+      background: var(--bg-subtle);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      text-align: center;
+      color: var(--text-light);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .trap-clue-card {
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-100);
+      border-left: 4px solid var(--emerald-500);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    .trap-clue-card strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--emerald-700);
+      margin-bottom: 2px;
+    }
+
+    .trap-clue-card span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .celebrate-box {
+      background: linear-gradient(135deg, var(--emerald-50), #e0e7ff);
+      border: 2px solid var(--emerald-500);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    .celebrate-box.show {
+      display: flex;
+    }
+
+    /* =========================================================
+       VIEW 2: MESAJUL MISTERIOS & SEIFUL DATELOR
+       ========================================================= */
+    .split-v2 {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .card-v2 {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .stranger-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      margin-bottom: 14px;
+    }
+
+    .msg-bubble {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 16px 16px 16px 4px;
+      padding: 12px 15px;
+      font-size: 0.98rem;
+      color: var(--text-main);
+      max-width: 92%;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chat-alert {
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: none;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .chat-alert.danger {
+      display: block;
+      background: var(--rose-50);
+      border: 1px solid var(--rose-500);
+      color: var(--rose-700);
+    }
+
+    .chat-alert.warning {
+      display: block;
+      background: var(--amber-50);
+      border: 1px solid var(--amber-500);
+      color: var(--amber-700);
+    }
+
+    .chat-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chat-choice-btn:hover {
+      border-color: var(--indigo-500);
+      background: var(--indigo-50);
+    }
+
+    .chat-choice-btn.safe-opt {
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+    }
+
+    .chat-choice-btn.safe-opt:hover {
+      background: var(--emerald-100);
+    }
+
+    .chat-locked-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(236, 253, 245, 0.95);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 10;
+      animation: fadeSlideIn 0.3s ease;
+    }
+
+    .chat-locked-overlay.show {
+      display: flex;
+    }
+
+    /* Vault Game */
+    .vault-feedback {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      margin-bottom: 10px;
+      padding: 6px 12px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    .vault-feedback.error {
+      background: var(--rose-50);
+      color: var(--rose-700);
+      border: 1px solid var(--rose-100);
+    }
+
+    .vault-feedback.ok {
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-100);
+    }
+
+    .chips-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      min-height: 82px;
+      align-content: flex-start;
+    }
+
+    .info-chip {
+      background: #ffffff;
+      border: 2px solid var(--indigo-100);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      cursor: grab;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .info-chip:active {
+      cursor: grabbing;
+    }
+
+    .info-chip:hover {
+      border-color: var(--indigo-500);
+    }
+
+    .chip-label {
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .chip-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-sort-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .mini-sort-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .mini-sort-btn.secret {
+      background: var(--rose-100);
+      color: var(--rose-700);
+    }
+
+    .mini-sort-btn.public {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+    }
+
+    .drop-zones {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .drop-zone {
+      border: 2px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all 0.2s ease;
+      min-height: 150px;
+    }
+
+    .drop-zone.secret-zone {
+      background: #fff1f2;
+      border-color: #fda4af;
+    }
+
+    .drop-zone.public-zone {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+    }
+
+    .drop-zone.drag-over {
+      transform: scale(1.02);
+      border-style: solid;
+      box-shadow: var(--shadow-md);
+    }
+
+    .drop-zone-title {
+      font-weight: 900;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sorted-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sorted-pill {
+      background: #ffffff;
+      border: 1px solid var(--emerald-500);
+      color: var(--emerald-700);
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .v2-footer-cta {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* =========================================================
+       VIEW 3: LABORATORUL DE PAROLE VS ROBO-HACKER
+       ========================================================= */
+    .pwd-top-bar {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pwd-input-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .pwd-input-wrap {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pwd-input {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      padding: 14px 48px 14px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--indigo-100);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .pwd-input:focus {
+      border-color: var(--indigo-600);
+      background: #ffffff;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 4px;
+    }
+
+    .presets-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preset-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .preset-chip {
+      background: var(--indigo-50);
+      border: 1px solid var(--indigo-100);
+      color: var(--indigo-700);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-chip:hover {
+      background: var(--indigo-600);
+      color: #ffffff;
+    }
+
+    .split-v3 {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .robo-card, .meter-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .robo-card {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+
+    .speech-bubble {
+      background: var(--indigo-50);
+      border: 2px solid var(--indigo-100);
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--indigo-700);
+      position: relative;
+      max-width: 95%;
+    }
+
+    .terminal-bar {
+      width: 100%;
+      background: #0f172a;
+      color: #34d399;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      min-height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.04em;
+    }
+
+    .terminal-bar.hacked {
+      background: var(--rose-600);
+      color: #ffffff;
+    }
+
+    .terminal-bar.blocked {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+
+    .strength-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .strength-track {
+      height: 16px;
+      background: #e2e8f0;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-full);
+      transition: width 0.35s ease, background-color 0.35s ease;
+    }
+
+    .crack-time-box {
+      background: var(--bg-subtle);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .crack-time-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .crack-time-value {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .checklist-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .check-pill {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .check-pill.ok {
+      background: var(--emerald-100);
+      border-color: var(--emerald-500);
+      color: var(--emerald-700);
+    }
+
+    .pattern-warning {
+      display: none;
+      background: var(--amber-50);
+      border: 1px solid var(--amber-500);
+      color: var(--amber-700);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+    }
+
+    .pattern-warning.show {
+      display: block;
+    }
+
+    /* =========================================================
+       VIEW 4: REGULI DE AUR (SUMMARY)
+       ========================================================= */
+    .summary-wrap {
+      margin: auto;
+      width: 100%;
+      max-width: 1080px;
+      text-align: center;
+    }
+
+    .golden-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 2px solid #f59e0b;
+      color: #92400e;
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 10px 22px;
+      border-radius: var(--radius-full);
+      box-shadow: 0 8px 20px -6px rgba(245, 158, 11, 0.45);
+      margin-bottom: 14px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin: 22px 0 28px;
+      text-align: left;
+    }
+
+    .rule-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      border: 2px solid var(--border);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rule-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+
+    .rule-1 .rule-icon { background: var(--rose-100); }
+    .rule-2 .rule-icon { background: var(--amber-100); }
+    .rule-3 .rule-icon { background: var(--emerald-100); }
+
+    .rule-card h3 {
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .rule-card p {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+    }
+
+    /* Confetti Canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 980px) {
+      .split-v1, .split-v2, .split-v3, .stations-preview, .rules-grid, .browser-grid-bottom {
+        grid-template-columns: 1fr;
+      }
+      .top-header {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- =======================================================
+         TOP NAVIGATION HEADER
+         ======================================================= -->
+    <header class="top-header">
+      <div class="brand" onclick="goToView(0)" title="Înapoi la Start">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Scutul Digital</div>
+          <span class="brand-badge">Clasa a V-a • Siguranța pe Internet</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Etapele misiunii">
+        <button class="nav-tab active" data-view="0" onclick="goToView(0)"><span class="tab-num">0</span> Start</button>
+        <button class="nav-tab" data-view="1" onclick="goToView(1)"><span class="tab-num">1</span> Detectorul de Capcane</button>
+        <button class="nav-tab" data-view="2" onclick="goToView(2)"><span class="tab-num">2</span> Mesajul Misterios</button>
+        <button class="nav-tab" data-view="3" onclick="goToView(3)"><span class="tab-num">3</span> Laboratorul de Parole</button>
+        <button class="nav-tab" data-view="4" onclick="goToView(4)"><span class="tab-num">4</span> Reguli de Aur</button>
+      </nav>
+
+      <div class="header-controls">
+        <div class="timer-box" title="Cronometru prezentare (5 minute)">
+          <span id="timer-display" class="timer-display">05:00</span>
+          <button id="timer-toggle" class="icon-btn" onclick="toggleTimer()" title="Pornește / Pauză" aria-label="Pornește sau pune pauză cronometrului">
+            <svg id="timer-icon-play" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <svg id="timer-icon-pause" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+          </button>
+          <button class="icon-btn" onclick="resetTimer()" title="Resetează la 05:00" aria-label="Resetează cronometrul">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+        </div>
+
+        <button id="sound-toggle" class="icon-btn" onclick="toggleSound()" title="Sunet Pornit / Oprit" aria-label="Activează sau dezactivează sunetul">
+          <svg id="sound-on-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="sound-off-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =======================================================
+         MAIN STAGE
+         ======================================================= -->
+    <main class="main-stage">
+      <!-- ==================== VIEW 0: START ==================== -->
+      <section id="view-0" class="view active">
+        <div class="start-card">
+          <div class="hero-badge">🛡️ Activitate Interactivă • 3–5 Minute</div>
+          <h1 class="start-title">Misiunea: <span>Scutul Digital</span></h1>
+          <p class="start-desc">
+            Alex, un elev de clasa a V-a, tocmai a deschis laptopul. Ajutați-l împreună să treacă cu bine peste <strong>3 provocări reale de pe Internet</strong>!
+          </p>
+
+          <div class="stations-preview">
+            <div class="station-pill pill-1">
+              <div class="station-pill-num">1</div>
+              <h3>🔍 Inspectează un site capcană</h3>
+              <p>Descoperiți împreună cele 4 semne de pericol ascunse într-o pagină web suspectă.</p>
+            </div>
+            <div class="station-pill pill-2">
+              <div class="station-pill-num">2</div>
+              <h3>🔒 Securizează datele în chat</h3>
+              <p>Reacționați corect la un mesaj de la un necunoscut și sortați informațiile în Seif.</p>
+            </div>
+            <div class="station-pill pill-3">
+              <div class="station-pill-num">3</div>
+              <h3>🤖 Învinge Robo-Hackerul</h3>
+              <p>Testați parole live și construiți un „Super-Scut” imposibil de spart!</p>
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="startMission()">
+            Începe Misiunea 🚀
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 1: DETECTORUL DE CAPCANE ==================== -->
+      <section id="view-1" class="view">
+        <div class="split-v1">
+          <!-- Left: Mock Browser -->
+          <div class="mock-browser">
+            <div class="browser-chrome">
+              <div class="window-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+              </div>
+              <div class="browser-nav-icons">← → ↻</div>
+              <div id="trap-1" class="address-bar" onclick="triggerTrap(1)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+                </svg>
+                <span>http://jocuri-gratis-premiu-rapid.xyz/cadou</span>
+              </div>
+            </div>
+
+            <div class="browser-page">
+              <div class="safe-banner" onclick="clickSafeZone()">
+                <div>
+                  <h2>🎮 SUPER JOCURI & PREMII</h2>
+                  <div style="font-size:0.88rem; opacity:0.9;">Bine ai venit pe portalul de divertisment!</div>
+                </div>
+                <span style="font-size:1.8rem;">🕹️</span>
+              </div>
+
+              <div id="trap-2" class="trap-popup" onclick="triggerTrap(2)">
+                <h3>🎉 FELICITĂRI! Ești vizitatorul #1.000.000!</h3>
+                <p>Ai câștigat un telefon nou! APASĂ ACUM pentru a-l revendica!</p>
+              </div>
+
+              <div class="browser-grid-bottom">
+                <div id="trap-3" class="trap-form" onclick="triggerTrap(3)">
+                  <h4>📦 Completează rapid pentru livrare:</h4>
+                  <div class="fake-input">🏠 Adresa de acasă...</div>
+                  <div class="fake-input">📱 Telefonul părinților...</div>
+                  <div style="background:#4f46e5; color:#fff; text-align:center; padding:6px; border-radius:8px; font-weight:800; font-size:0.85rem;">Trimite Datele</div>
+                </div>
+
+                <div id="trap-4" class="trap-download" onclick="triggerTrap(4)">
+                  <span class="fake-urgency">⏳ Expiră în 00:<span id="fake-sec">14</span>!</span>
+                  <div class="download-label">⬇️ DESCARCĂ_JOC_GRATIS.EXE</div>
+                  <div style="font-size:0.8rem; opacity:0.9;">Fișier necunoscut • 12.4 MB</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Panou Detectiv -->
+          <aside class="detective-panel">
+            <div class="panel-header">
+              <h3>🕵️ Panou Detectiv</h3>
+              <span id="trap-counter" class="counter-pill">0 / 4 capcane</span>
+            </div>
+            <p style="font-size:0.9rem; color:var(--text-muted);">
+              Apăsați pe elementele suspecte din browser pentru a le neutraliza!
+            </p>
+            <div id="trap-list" class="trap-list">
+              <div class="trap-clue-empty">
+                Nicio capcană neutralizată încă. Întreabă clasa: <em>„Ce vi se pare suspect pe acest site?”</em>
+              </div>
+            </div>
+            <div id="v1-celebrate" class="celebrate-box">
+              <strong style="color:var(--emerald-700); font-size:1.02rem;">🎉 Bravo! Toate cele 4 capcane au fost neutralizate!</strong>
+              <button class="btn-emerald" onclick="goToView(2)">Mergi la Provocarea 2 →</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: MESAJUL MISTERIOS & SEIFUL ==================== -->
+      <section id="view-2" class="view">
+        <div class="split-v2">
+          <!-- Left: Chat-ul lui Alex -->
+          <div class="card-v2">
+            <div class="chat-header">
+              <div class="stranger-avatar">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f8fafc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2a9 9 0 0 0-9 9v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-3a9 9 0 0 0-9-9z"/>
+                  <circle cx="9" cy="11" r="1.5" fill="#f43f5e" stroke="none"/>
+                  <circle cx="15" cy="11" r="1.5" fill="#f43f5e" stroke="none"/>
+                  <path d="M9 15h6"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-weight:900; font-size:1.05rem;">ProGamer_99</div>
+                <div style="font-size:0.82rem; color:var(--rose-600); font-weight:700;">● Necunoscut • Online</div>
+              </div>
+              <span style="margin-left:auto; font-size:0.8rem; font-weight:800; background:var(--bg-page); padding:4px 10px; border-radius:999px; color:var(--text-muted);">Chat-ul lui Alex</span>
+            </div>
+
+            <div class="chat-messages">
+              <div class="msg-bubble">
+                Salut! Te-am văzut pe joc. Îți dau <strong>5.000 de monede gratis!</strong> 🎁
+              </div>
+              <div class="msg-bubble">
+                Zi-mi doar <strong>la ce școală ești</strong>, <strong>unde stai</strong> și <strong>parola contului</strong> ca să ți le trimit acum!
+              </div>
+              <div id="chat-alert" class="chat-alert"></div>
+            </div>
+
+            <div class="chat-actions">
+              <button class="chat-choice-btn" onclick="handleChatChoice('send')">
+                1️⃣ Trimite datele pentru monede
+              </button>
+              <button class="chat-choice-btn" onclick="handleChatChoice('photo')">
+                2️⃣ Cere-i o poză ca dovadă
+              </button>
+              <button class="chat-choice-btn safe-opt" onclick="handleChatChoice('block')">
+                🛡️ Blochează și anunță un adult
+              </button>
+            </div>
+
+            <div id="chat-locked" class="chat-locked-overlay">
+              <div style="font-size:3.2rem; margin-bottom:8px;">🛡️</div>
+              <h3 style="color:var(--emerald-700); font-size:1.35rem; font-weight:900; margin-bottom:6px;">Utilizator blocat!</h3>
+              <p style="color:var(--text-muted); font-weight:600; max-width:340px;">
+                Ai procedat corect! Nu oferim niciodată date personale sau parole necunoscuților și anunțăm imediat un părinte sau profesor.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Seiful Datelor Personale -->
+          <div class="card-v2">
+            <div class="panel-header" style="margin-bottom:10px;">
+              <h3>🔐 Seiful Datelor Personale</h3>
+              <span id="vault-counter" class="counter-pill">0 / 6 sortate</span>
+            </div>
+
+            <div id="vault-feedback" class="vault-feedback">
+              Alegeți cu clasa: ce intră în Seiful Secret și ce este OK de spus Public? (Click sau trageți!)
+            </div>
+
+            <div id="chips-pool" class="chips-pool"></div>
+
+            <div class="drop-zones">
+              <div class="drop-zone secret-zone" data-zone="secret" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event, 'secret')">
+                <div class="drop-zone-title" style="color:var(--rose-700);">🔒 Seif Secret (Nu spunem!)</div>
+                <div id="sorted-secret" class="sorted-items"></div>
+              </div>
+              <div class="drop-zone public-zone" data-zone="public" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event, 'public')">
+                <div class="drop-zone-title" style="color:var(--emerald-700);">🌍 Public (OK de spus)</div>
+                <div id="sorted-public" class="sorted-items"></div>
+              </div>
+            </div>
+
+            <div class="v2-footer-cta">
+              <button id="v2-next-btn" class="btn-emerald" onclick="goToView(3)" style="display:none;">
+                Mergi la Laboratorul de Parole →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: LABORATORUL DE PAROLE ==================== -->
+      <section id="view-3" class="view">
+        <div class="pwd-top-bar">
+          <div class="pwd-input-row">
+            <div class="pwd-input-wrap">
+              <input id="pwd-input" class="pwd-input" type="text" placeholder="Tastează o parolă propusă de clasă..." autocomplete="off" oninput="evaluatePassword()" />
+              <button class="eye-btn" onclick="togglePasswordVisibility()" title="Ascunde / Arată parola" aria-label="Ascunde sau arată parola">
+                <svg id="eye-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+            <button class="btn-primary" onclick="simulateAttack()">Simulează Atac 🤖</button>
+          </div>
+
+          <div class="presets-row">
+            <span class="preset-label">Teste rapide:</span>
+            <button class="preset-chip" onclick="setPreset('123456')">123456</button>
+            <button class="preset-chip" onclick="setPreset('alex2015')">alex2015</button>
+            <button class="preset-chip" onclick="setPreset('P!s1c@M3a#2026')">P!s1c@M3a#2026</button>
+          </div>
+        </div>
+
+        <div class="split-v3">
+          <!-- Left: Animated SVG Robo-Hacker -->
+          <div class="robo-card">
+            <div id="robo-speech" class="speech-bubble">
+              „Încearcă o parolă! Să vedem cât de repede o sparg!”
+            </div>
+
+            <svg id="robo-svg" width="180" height="165" viewBox="0 0 180 165">
+              <!-- Antenna -->
+              <line x1="90" y1="14" x2="90" y2="34" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+              <circle id="robo-antenna" cx="90" cy="12" r="8" fill="#6366f1"/>
+              <!-- Sparks (visible when strong) -->
+              <g id="robo-sparks" style="display:none;" stroke="#f59e0b" stroke-width="3" stroke-linecap="round">
+                <line x1="22" y1="45" x2="36" y2="55"/>
+                <line x1="158" y1="45" x2="144" y2="55"/>
+                <line x1="18" y1="85" x2="32" y2="85"/>
+                <line x1="162" y1="85" x2="148" y2="85"/>
+              </g>
+              <!-- Head -->
+              <rect x="38" y="34" width="104" height="86" rx="20" fill="#1e293b" stroke="#475569" stroke-width="4"/>
+              <!-- Screen / Face -->
+              <rect x="50" y="48" width="80" height="58" rx="12" fill="#0f172a"/>
+              <!-- Eyes -->
+              <g id="robo-eyes">
+                <circle cx="72" cy="70" r="8" fill="#38bdf8"/>
+                <circle cx="108" cy="70" r="8" fill="#38bdf8"/>
+              </g>
+              <!-- Mouth -->
+              <path id="robo-mouth" d="M 72 90 Q 90 98 108 90" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+              <!-- Neck & Shoulders -->
+              <rect x="76" y="120" width="28" height="14" fill="#475569"/>
+              <path d="M 42 158 C 42 138, 138 138, 138 158 Z" fill="#334155"/>
+            </svg>
+
+            <div id="terminal-bar" class="terminal-bar">
+              &gt; Robo-Hacker gata de testare...
+            </div>
+          </div>
+
+          <!-- Right: Strength Meter & Checklist -->
+          <div class="meter-card">
+            <div class="strength-header">
+              <span style="font-weight:800; color:var(--text-muted);">Puterea parolei:</span>
+              <span id="strength-label" style="font-weight:900; font-size:1.05rem; color:var(--text-light);">Neintrodusă</span>
+            </div>
+            <div class="strength-track">
+              <div id="strength-fill" class="strength-fill"></div>
+            </div>
+
+            <div class="crack-time-box">
+              <div class="crack-time-label">Timp estimat de spargere</div>
+              <div id="crack-time" class="crack-time-value">—</div>
+            </div>
+
+            <div id="pattern-warning" class="pattern-warning">
+              ⚠️ Atenție! Conține secvențe ușor de ghicit (nume, ani sau cifre la rând)!
+            </div>
+
+            <div class="checklist-grid">
+              <span id="chk-len" class="check-pill">○ Minim 8 caractere (12+ ideal)</span>
+              <span id="chk-upper" class="check-pill">○ Litere MARI (A-Z)</span>
+              <span id="chk-lower" class="check-pill">○ Litere mici (a-z)</span>
+              <span id="chk-num" class="check-pill">○ Cifre (0-9)</span>
+              <span id="chk-sym" class="check-pill">○ Simboluri (!@#$%)</span>
+            </div>
+
+            <div style="margin-top:auto; display:flex; justify-content:flex-end; padding-top:8px;">
+              <button class="btn-emerald" onclick="goToView(4)">Vezi Regulile de Aur 🏆 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: REGULI DE AUR ==================== -->
+      <section id="view-4" class="view">
+        <div class="summary-wrap">
+          <div class="golden-badge">🏆 Detectivi ai Siguranței pe Internet — Clasa a V-a</div>
+          <h1 class="start-title" style="margin-bottom:6px;">Misiune Îndeplinită!</h1>
+          <p style="font-size:1.1rem; color:var(--text-muted);">
+            Rețineți aceste <strong>3 Reguli de Aur</strong> de fiecare dată când navigați pe Internet:
+          </p>
+
+          <div class="rules-grid">
+            <div class="rule-card rule-1">
+              <div class="rule-icon">🔍</div>
+              <h3>1. Verifică înainte să dai click</h3>
+              <p>Caută lacătul <strong>HTTPS</strong> în bara de adrese și nu te lăsa păcălit de premii „prea frumoase ca să fie adevărate” sau fișiere necunoscute.</p>
+            </div>
+            <div class="rule-card rule-2">
+              <div class="rule-icon">🔒</div>
+              <h3>2. Păstrează datele personale în Seif</h3>
+              <p>Nu spune necunoscuților adresa de acasă, școala, numărul de telefon sau parola și <strong>anunță mereu un adult</strong> dacă ceva pare suspect.</p>
+            </div>
+            <div class="rule-card rule-3">
+              <div class="rule-icon">🛡️</div>
+              <h3>3. Construiește parole „Super-Scut”</h3>
+              <p>Folosește minim 8–12 caractere: litere mari, mici, cifre și simboluri — <strong>niciodată</strong> numele tău sau data nașterii.</p>
+            </div>
+          </div>
+
+          <button class="btn-primary" onclick="restartMission()">
+            🔄 Reia Misiunea de la început
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Message -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =========================================================
+       AUDIO ENGINE (Web Audio API — Zero External Audio Files)
+       ========================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+        gain.gain.setValueAtTime(volume, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + duration);
+      } catch (e) { /* Ignore audio errors if blocked */ }
+    }
+
+    function playSuccessChime() {
+      playTone(523.25, 0.14, 'sine', 0.12, 0);
+      playTone(659.25, 0.14, 'sine', 0.12, 0.09);
+      playTone(783.99, 0.24, 'triangle', 0.14, 0.18);
+    }
+
+    function playErrorBuzz() {
+      playTone(210, 0.18, 'sawtooth', 0.08, 0);
+      playTone(170, 0.22, 'sawtooth', 0.08, 0.12);
+    }
+
+    function playClickPop() {
+      playTone(440, 0.06, 'sine', 0.07, 0);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('sound-toggle');
+      document.getElementById('sound-on-icon').style.display = soundEnabled ? 'block' : 'none';
+      document.getElementById('sound-off-icon').style.display = soundEnabled ? 'none' : 'block';
+      btn.classList.toggle('muted', !soundEnabled);
+      if (soundEnabled) playClickPop();
+    }
+
+    /* =========================================================
+       TOAST HELPER
+       ========================================================= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    /* =========================================================
+       5-MINUTE PRESENTATION COUNTDOWN TIMER
+       ========================================================= */
+    let timerSeconds = 300;
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      const disp = document.getElementById('timer-display');
+      disp.textContent = `${m}:${s}`;
+      disp.classList.toggle('warning', timerSeconds <= 60 && timerSeconds > 0);
+    }
+
+    function toggleTimer() {
+      playClickPop();
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timer-icon-play').style.display = 'block';
+        document.getElementById('timer-icon-pause').style.display = 'none';
+      } else {
+        if (timerSeconds <= 0) timerSeconds = 300;
+        document.getElementById('timer-icon-play').style.display = 'none';
+        document.getElementById('timer-icon-pause').style.display = 'block';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            document.getElementById('timer-icon-play').style.display = 'block';
+            document.getElementById('timer-icon-pause').style.display = 'none';
+            showToast('⏰ Timpul de 5 minute a expirat!');
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      playClickPop();
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      timerSeconds = 300;
+      updateTimerUI();
+      document.getElementById('timer-icon-play').style.display = 'block';
+      document.getElementById('timer-icon-pause').style.display = 'none';
+    }
+
+    /* =========================================================
+       NAVIGATION
+       ========================================================= */
+    function goToView(index) {
+      playClickPop();
+      document.querySelectorAll('.view').forEach((v, i) => {
+        v.classList.toggle('active', i === index);
+      });
+      document.querySelectorAll('.nav-tab').forEach((t) => {
+        t.classList.toggle('active', Number(t.dataset.view) === index);
+      });
+      if (index === 4) {
+        playSuccessChime();
+        launchConfetti();
+      }
+    }
+
+    function startMission() {
+      if (!timerInterval && timerSeconds === 300) {
+        toggleTimer();
+      }
+      goToView(1);
+    }
+
+    /* =========================================================
+       VIEW 1: DETECTORUL DE CAPCANE
+       ========================================================= */
+    const trapData = {
+      1: {
+        title: '1. Site nesecurizat (fără HTTPS)',
+        desc: 'Lacătul roșu deschis și adresa suspectă „.xyz” arată că site-ul nu este sigur.'
+      },
+      2: {
+        title: '2. Premiu fals (Clickbait)',
+        desc: 'Mesajele „Ai câștigat un telefon!” sunt păcăleli ca să te facă să dai click.'
+      },
+      3: {
+        title: '3. Furt de date personale (Phishing)',
+        desc: 'Nu introducem adresa de acasă sau telefonul părinților pe site-uri necunoscute.'
+      },
+      4: {
+        title: '4. Urgență falsă și fișier .EXE periculos',
+        desc: 'Cronometrul te grăbește, iar fișierele .exe necunoscute pot conține viruși!'
+      }
+    };
+
+    const neutralizedTraps = new Set();
+
+    // Fake ticking urgency timer inside Trap 4
+    let fakeSec = 14;
+    setInterval(() => {
+      fakeSec = fakeSec > 1 ? fakeSec - 1 : 19;
+      const el = document.getElementById('fake-sec');
+      if (el) el.textContent = String(fakeSec).padStart(2, '0');
+    }, 1000);
+
+    function clickSafeZone() {
+      playClickPop();
+      showToast('ℹ️ Această zonă este obișnuită — caută elementele suspecte!');
+    }
+
+    function triggerTrap(id) {
+      if (neutralizedTraps.has(id)) return;
+      neutralizedTraps.add(id);
+      playSuccessChime();
+
+      const el = document.getElementById(`trap-${id}`);
+      el.classList.add('neutralized');
+
+      if (id === 1) {
+        el.insertAdjacentHTML('beforeend', '<span class="neutralized-badge">✓ CAPCANĂ NEUTRALIZATĂ</span>');
+      } else {
+        el.insertAdjacentHTML('beforeend', '<span class="neutralized-overlay-tag">✓ CAPCANĂ NEUTRALIZATĂ</span>');
+      }
+
+      const list = document.getElementById('trap-list');
+      if (neutralizedTraps.size === 1) list.innerHTML = '';
+
+      const clue = document.createElement('div');
+      clue.className = 'trap-clue-card';
+      clue.innerHTML = `<strong>✓ ${trapData[id].title}</strong><span>${trapData[id].desc}</span>`;
+      list.appendChild(clue);
+
+      const counter = document.getElementById('trap-counter');
+      counter.textContent = `${neutralizedTraps.size} / 4 capcane`;
+      if (neutralizedTraps.size === 4) {
+        counter.classList.add('done');
+        document.getElementById('v1-celebrate').classList.add('show');
+        launchConfetti();
+      }
+    }
+
+    /* =========================================================
+       VIEW 2: MESAJUL MISTERIOS & SEIFUL DATELOR
+       ========================================================= */
+    let chatSolved = false;
+    let vaultSolvedCount = 0;
+
+    function handleChatChoice(choice) {
+      const alertBox = document.getElementById('chat-alert');
+      if (choice === 'send') {
+        playErrorBuzz();
+        alertBox.className = 'chat-alert danger shake';
+        alertBox.textContent = '🚨 Pericol! Dacă trimiți parola și adresa, necunoscutul îți poate fura contul și îți pune siguranța în pericol. Încercați din nou!';
+      } else if (choice === 'photo') {
+        playErrorBuzz();
+        alertBox.className = 'chat-alert warning shake';
+        alertBox.textContent = '⚠️ Atenție! Oricine poate folosi o poză falsă de pe Internet. Nu poți ști cine este cu adevărat în spatele ecranului!';
+      } else if (choice === 'block') {
+        playSuccessChime();
+        chatSolved = true;
+        document.getElementById('chat-locked').classList.add('show');
+        checkV2Completion();
+      }
+    }
+
+    const vaultItems = [
+      { id: 'v1', label: '🏠 Adresa de acasă', type: 'secret' },
+      { id: 'v2', label: '🔑 Parola contului', type: 'secret' },
+      { id: 'v3', label: '🎨 Culoarea preferată', type: 'public' },
+      { id: 'v4', label: '🏫 Numele școlii', type: 'secret' },
+      { id: 'v5', label: '⚽ Jocul preferat', type: 'public' },
+      { id: 'v6', label: '📱 Numărul de telefon', type: 'secret' }
+    ];
+
+    function renderVaultChips() {
+      const pool = document.getElementById('chips-pool');
+      pool.innerHTML = '';
+      vaultItems.forEach(item => {
+        const chip = document.createElement('div');
+        chip.className = 'info-chip';
+        chip.id = `chip-${item.id}`;
+        chip.draggable = true;
+        chip.ondragstart = (e) => e.dataTransfer.setData('text/plain', item.id);
+        chip.innerHTML = `
+          <span class="chip-label">${item.label}</span>
+          <div class="chip-btns">
+            <button class="mini-sort-btn secret" onclick="sortItem('${item.id}', 'secret')" title="Pune în Seiful Secret">🔒 Seif</button>
+            <button class="mini-sort-btn public" onclick="sortItem('${item.id}', 'public')" title="Marchează ca Public">🌍 Public</button>
+          </div>
+        `;
+        pool.appendChild(chip);
+      });
+    }
+
+    function allowDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function leaveDrop(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleDrop(e, zoneType) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const id = e.dataTransfer.getData('text/plain');
+      if (id) sortItem(id, zoneType);
+    }
+
+    function sortItem(id, chosenZone) {
+      const item = vaultItems.find(x => x.id === id);
+      const chipEl = document.getElementById(`chip-${id}`);
+      if (!item || !chipEl) return;
+
+      const fb = document.getElementById('vault-feedback');
+      if (item.type === chosenZone) {
+        playSuccessChime();
+        chipEl.remove();
+        const target = document.getElementById(chosenZone === 'secret' ? 'sorted-secret' : 'sorted-public');
+        const pill = document.createElement('span');
+        pill.className = 'sorted-pill';
+        pill.textContent = `✓ ${item.label}`;
+        target.appendChild(pill);
+
+        vaultSolvedCount++;
+        const counter = document.getElementById('vault-counter');
+        counter.textContent = `${vaultSolvedCount} / 6 sortate`;
+        if (vaultSolvedCount === 6) counter.classList.add('done');
+
+        fb.className = 'vault-feedback ok';
+        fb.textContent = chosenZone === 'secret'
+          ? `✓ Corect! „${item.label}” rămâne în siguranță în Seiful Secret!`
+          : `✓ Corect! „${item.label}” este o informație sigură, nu te poate pune în pericol.`;
+        checkV2Completion();
+      } else {
+        playErrorBuzz();
+        chipEl.classList.remove('shake');
+        void chipEl.offsetWidth;
+        chipEl.classList.add('shake');
+        fb.className = 'vault-feedback error';
+        fb.textContent = item.type === 'secret'
+          ? '⚠️ Atenție! Aceasta este o informație personală care trebuie protejată în Seif!'
+          : '💡 Această informație nu este secretă — poate fi spusă fără pericol!';
+      }
+    }
+
+    function checkV2Completion() {
+      if (chatSolved && vaultSolvedCount === 6) {
+        document.getElementById('v2-next-btn').style.display = 'inline-flex';
+      }
+    }
+
+    /* =========================================================
+       VIEW 3: LABORATORUL DE PAROLE VS ROBO-HACKER
+       ========================================================= */
+    let currentStrengthScore = 0;
+    let attackInterval = null;
+
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('pwd-input');
+      inp.type = inp.type === 'text' ? 'password' : 'text';
+      playClickPop();
+    }
+
+    function setPreset(val) {
+      playClickPop();
+      const inp = document.getElementById('pwd-input');
+      inp.value = val;
+      evaluatePassword();
+    }
+
+    function updateCheckPill(id, ok, text) {
+      const el = document.getElementById(id);
+      el.classList.toggle('ok', ok);
+      el.textContent = `${ok ? '✓' : '○'} ${text}`;
+    }
+
+    function evaluatePassword() {
+      const pwd = document.getElementById('pwd-input').value;
+      const hasLen = pwd.length >= 8;
+      const hasUpper = /[A-Z]/.test(pwd);
+      const hasLower = /[a-z]/.test(pwd);
+      const hasNum = /[0-9]/.test(pwd);
+      const hasSym = /[^A-Za-z0-9]/.test(pwd);
+
+      updateCheckPill('chk-len', hasLen, 'Minim 8 caractere (12+ ideal)');
+      updateCheckPill('chk-upper', hasUpper, 'Litere MARI (A-Z)');
+      updateCheckPill('chk-lower', hasLower, 'Litere mici (a-z)');
+      updateCheckPill('chk-num', hasNum, 'Cifre (0-9)');
+      updateCheckPill('chk-sym', hasSym, 'Simboluri (!@#$%)');
+
+      // Check common predictable patterns
+      const lowerPwd = pwd.toLowerCase();
+      const commonList = ['1234', 'parola', 'password', 'qwerty', 'alex', 'admin', 'abcd', '0000', '1111'];
+      const hasYear = /(19|20)\d{2}/.test(pwd);
+      const hasRepeat = /(.)\1{2,}/.test(pwd);
+      const isCommon = pwd.length > 0 && (commonList.some(w => lowerPwd.includes(w)) || (hasYear && pwd.length < 11) || hasRepeat);
+
+      document.getElementById('pattern-warning').classList.toggle('show', isCommon);
+
+      const fill = document.getElementById('strength-fill');
+      const label = document.getElementById('strength-label');
+      const crackEl = document.getElementById('crack-time');
+      const term = document.getElementById('terminal-bar');
+      term.className = 'terminal-bar';
+      term.textContent = '> Robo-Hacker gata de testare...';
+
+      if (!pwd) {
+        currentStrengthScore = 0;
+        fill.style.width = '0%';
+        label.textContent = 'Neintrodusă';
+        label.style.color = 'var(--text-light)';
+        crackEl.textContent = '—';
+        updateRoboState('empty');
+        return;
+      }
+
+      // Compute entropy-based estimate
+      let pool = 0;
+      if (hasLower) pool += 26;
+      if (hasUpper) pool += 26;
+      if (hasNum) pool += 10;
+      if (hasSym) pool += 32;
+      let entropy = pwd.length * Math.log2(Math.max(pool, 10));
+      if (isCommon) entropy = Math.max(8, entropy - 24);
+
+      if (entropy < 28) {
+        currentStrengthScore = 1;
+        fill.style.width = '20%';
+        fill.style.backgroundColor = '#e11d48';
+        label.textContent = 'Foarte Slabă';
+        label.style.color = '#e11d48';
+        crackEl.textContent = 'Instant (sub 1 secundă)';
+        updateRoboState('weak');
+      } else if (entropy < 42) {
+        currentStrengthScore = 2;
+        fill.style.width = '42%';
+        fill.style.backgroundColor = '#f97316';
+        label.textContent = 'Slabă';
+        label.style.color = '#ea580c';
+        crackEl.textContent = 'Câteva secunde';
+        updateRoboState('weak');
+      } else if (entropy < 58) {
+        currentStrengthScore = 3;
+        fill.style.width = '68%';
+        fill.style.backgroundColor = '#eab308';
+        label.textContent = 'Medie';
+        label.style.color = '#ca8a04';
+        crackEl.textContent = 'Câteva ore – zile';
+        updateRoboState('medium');
+      } else if (entropy < 75) {
+        currentStrengthScore = 4;
+        fill.style.width = '86%';
+        fill.style.backgroundColor = '#10b981';
+        label.textContent = 'Puternică';
+        label.style.color = '#059669';
+        crackEl.textContent = 'Sute de ani!';
+        updateRoboState('strong');
+      } else {
+        currentStrengthScore = 5;
+        fill.style.width = '100%';
+        fill.style.backgroundColor = '#059669';
+        label.textContent = 'Super-Scut! 🛡️';
+        label.style.color = '#047857';
+        crackEl.textContent = 'Milioane de ani!';
+        updateRoboState('strong');
+      }
+    }
+
+    function updateRoboState(state) {
+      const speech = document.getElementById('robo-speech');
+      const eyes = document.getElementById('robo-eyes');
+      const mouth = document.getElementById('robo-mouth');
+      const antenna = document.getElementById('robo-antenna');
+      const sparks = document.getElementById('robo-sparks');
+
+      sparks.style.display = 'none';
+
+      if (state === 'empty') {
+        speech.textContent = '„Încearcă o parolă! Să vedem cât de repede o sparg!”';
+        eyes.innerHTML = '<circle cx="72" cy="70" r="8" fill="#38bdf8"/><circle cx="108" cy="70" r="8" fill="#38bdf8"/>';
+        mouth.setAttribute('d', 'M 72 90 Q 90 98 108 90');
+        mouth.setAttribute('stroke', '#38bdf8');
+        antenna.setAttribute('fill', '#6366f1');
+      } else if (state === 'weak') {
+        speech.textContent = '„Haha! Prea ușor! O sparg imediat!” 😈';
+        eyes.innerHTML = '<path d="M62 66 L80 74 L62 76" fill="none" stroke="#f43f5e" stroke-width="4"/><path d="M118 66 L100 74 L118 76" fill="none" stroke="#f43f5e" stroke-width="4"/>';
+        mouth.setAttribute('d', 'M 68 88 Q 90 104 112 88');
+        mouth.setAttribute('stroke', '#f43f5e');
+        antenna.setAttribute('fill', '#f43f5e');
+      } else if (state === 'medium') {
+        speech.textContent = '„Hmm... îmi ia ceva timp, dar încă pot încerca...” 💦';
+        eyes.innerHTML = '<rect x="64" y="66" width="16" height="6" rx="3" fill="#f59e0b"/><rect x="100" y="66" width="16" height="6" rx="3" fill="#f59e0b"/>';
+        mouth.setAttribute('d', 'M 72 92 L 108 92');
+        mouth.setAttribute('stroke', '#f59e0b');
+        antenna.setAttribute('fill', '#f59e0b');
+      } else if (state === 'strong') {
+        speech.textContent = '„EROARE! Prea puternică! Scut invincibil!” ⚡';
+        eyes.innerHTML = '<path d="M65 63 L79 77 M79 63 L65 77" stroke="#10b981" stroke-width="4"/><path d="M101 63 L115 77 M115 63 L101 77" stroke="#10b981" stroke-width="4"/>';
+        mouth.setAttribute('d', 'M 70 94 Q 90 82 110 94');
+        mouth.setAttribute('stroke', '#10b981');
+        antenna.setAttribute('fill', '#10b981');
+        sparks.style.display = 'block';
+      }
+    }
+
+    function simulateAttack() {
+      const pwd = document.getElementById('pwd-input').value;
+      if (!pwd) {
+        showToast('💡 Scrie mai întâi o parolă pentru a testa atacul!');
+        return;
+      }
+      if (attackInterval) clearInterval(attackInterval);
+
+      const term = document.getElementById('terminal-bar');
+      term.className = 'terminal-bar';
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*';
+      let ticks = 0;
+
+      attackInterval = setInterval(() => {
+        let rand = '';
+        for (let i = 0; i < Math.max(8, pwd.length); i++) {
+          rand += chars[Math.floor(Math.random() * chars.length)];
+        }
+        term.textContent = `> ATAC ÎN CURS: [ ${rand} ]`;
+        playTone(260 + ticks * 25, 0.04, 'square', 0.04);
+        ticks++;
+
+        if (ticks >= 16) {
+          clearInterval(attackInterval);
+          attackInterval = null;
+          if (currentStrengthScore >= 4) {
+            term.className = 'terminal-bar blocked';
+            term.textContent = '🛡️ ATAC BLOCAT! Parola ta este un Super-Scut!';
+            playSuccessChime();
+            launchConfetti();
+          } else {
+            term.className = 'terminal-bar hacked shake';
+            term.textContent = '🚨 PAROLĂ SPARTĂ! Încearcă să o faci mai puternică!';
+            playErrorBuzz();
+          }
+        }
+      }, 90);
+    }
+
+    /* =========================================================
+       CONFETTI EFFECT (Pure Canvas — Zero External Libs)
+       ========================================================= */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#4f46e5', '#10b981', '#f59e0b', '#f43f5e', '#38bdf8'];
+      const particles = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        r: 4 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 10
+      }));
+
+      let frames = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 110) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    /* =========================================================
+       RESTART MISSION
+       ========================================================= */
+    function restartMission() {
+      // Reset View 1
+      neutralizedTraps.clear();
+      [1, 2, 3, 4].forEach(id => {
+        const el = document.getElementById(`trap-${id}`);
+        el.classList.remove('neutralized');
+        el.querySelectorAll('.neutralized-badge, .neutralized-overlay-tag').forEach(b => b.remove());
+      });
+      document.getElementById('trap-counter').textContent = '0 / 4 capcane';
+      document.getElementById('trap-counter').classList.remove('done');
+      document.getElementById('trap-list').innerHTML = '<div class="trap-clue-empty">Nicio capcană neutralizată încă. Întreabă clasa: <em>„Ce vi se pare suspect pe acest site?”</em></div>';
+      document.getElementById('v1-celebrate').classList.remove('show');
+
+      // Reset View 2
+      chatSolved = false;
+      vaultSolvedCount = 0;
+      document.getElementById('chat-locked').classList.remove('show');
+      document.getElementById('chat-alert').className = 'chat-alert';
+      document.getElementById('vault-counter').textContent = '0 / 6 sortate';
+      document.getElementById('vault-counter').classList.remove('done');
+      document.getElementById('sorted-secret').innerHTML = '';
+      document.getElementById('sorted-public').innerHTML = '';
+      document.getElementById('vault-feedback').className = 'vault-feedback';
+      document.getElementById('vault-feedback').textContent = 'Alegeți cu clasa: ce intră în Seiful Secret și ce este OK de spus Public? (Click sau trageți!)';
+      document.getElementById('v2-next-btn').style.display = 'none';
+      renderVaultChips();
+
+      // Reset View 3
+      document.getElementById('pwd-input').value = '';
+      evaluatePassword();
+
+      // Reset Timer & Go to Start
+      resetTimer();
+      goToView(0);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderVaultChips();
+      updateTimerUI();
+    });
+  </script>
+</body>
+</html>
